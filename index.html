@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
 <title>Group Leaderboards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0b1222;
-    --card: #141d33;
-    --row: #1b2640;
-    --text: #ffffff;
-    --soft: #aab6d3;
-    --earn: #34d399;
-    --lose: #fb7185;
+    --bg: #f3e6d6;
+    --card: #fffaf3;
+    --row: #f6ebdd;
+    --text: #2b3a55;
+    --soft: #7d7268;
+    --earn: #2f6bc4;
+    --lose: #c93a62;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; -webkit-user-select: none; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #efe2d2; -webkit-user-select: none; user-select: none; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Nunito','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; color: var(--text); cursor: none; }
 
   /* Fixed 1920x1080 stage, scaled to fit any screen */
   #stage {
     width: 1920px; height: 1080px; flex-shrink: 0; transform-origin: center center; -webkit-transform-origin: center center;
-    background: radial-gradient(1400px 700px at 50% -20%, #1c2c55 0%, var(--bg) 60%);
+    background: radial-gradient(1400px 700px at 50% -20%, #fdf6ee 0%, var(--bg) 65%);
     padding: 44px 56px;
     display: grid;
     grid-template-rows: auto 1fr;
@@ -40,7 +40,7 @@
   h1 { font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: 0.5px; }
   .status { display: flex; align-items: center; }
   .status > * + * { margin-left: 24px; }
-  .live { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.06); font-size: 22px; font-weight: 800; color: var(--soft); }
+  .live { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: rgba(43,58,85,0.08); font-size: 22px; font-weight: 800; color: var(--soft); }
   .live .dot { margin-right: 10px; }
   .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--earn); animation: pulse 2s infinite; }
   .dot.off { background: var(--lose); animation: none; }
@@ -51,7 +51,7 @@
   #layout { display: grid; grid-template-columns: repeat(4, 1fr) 370px; gap: 20px; min-height: 0; }
 
   .group { background: var(--card); border-radius: 26px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 3px solid var(--c); }
-  .g-head { background: var(--c); color: #0b1222; padding: 16px 20px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .g-head { background: var(--c); color: var(--hc, #2b3a55); padding: 16px 20px 14px; display: flex; justify-content: space-between; align-items: center; }
   .g-name { font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: 38px; line-height: 1; white-space: nowrap; }
   .g-total { text-align: right; line-height: 1; }
   .g-total b { display: block; font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: 32px; }
@@ -61,15 +61,15 @@
   .rows > * + * { margin-top: var(--gap, 8px); }
   .row { flex-shrink: 0; height: var(--rh, 56px); display: flex; align-items: center; padding: 0 8px 0 8px; border-radius: 16px; background: var(--row); }
   .row > * + * { margin-left: 10px; }
-  .row.first { background: linear-gradient(90deg, rgba(251,191,36,0.28), rgba(251,191,36,0.08)); box-shadow: inset 0 0 0 2px rgba(251,191,36,0.6); }
-  .rank { flex-shrink: 0; width: var(--rk, 40px); height: var(--rk, 40px); border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--rk, 40px) * 0.48); background: rgba(255,255,255,0.08); color: var(--soft); }
+  .row.first { background: linear-gradient(90deg, rgba(240,180,60,0.35), rgba(240,180,60,0.10)); box-shadow: inset 0 0 0 2px rgba(214,150,30,0.65); }
+  .rank { flex-shrink: 0; width: var(--rk, 40px); height: var(--rk, 40px); border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--rk, 40px) * 0.48); background: rgba(43,58,85,0.08); color: var(--soft); }
   .rank.medal { background: none; font-size: calc(var(--rk, 40px) * 0.9); }
   .name { flex: 1; min-width: 0; font-size: var(--fs, 24px); line-height: 1.1; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pts { flex-shrink: 0; min-width: 62px; text-align: center; padding: 4px 8px; border-radius: 12px; font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; background: rgba(255,255,255,0.08); }
-  .pts.up { background: rgba(52,211,153,0.18); color: var(--earn); }
-  .pts.down { background: rgba(251,113,133,0.18); color: var(--lose); }
+  .pts { flex-shrink: 0; min-width: 62px; text-align: center; padding: 4px 8px; border-radius: 12px; font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; background: rgba(43,58,85,0.08); }
+  .pts.up { background: rgba(47,107,196,0.14); color: var(--earn); }
+  .pts.down { background: rgba(201,58,98,0.14); color: var(--lose); }
   .flash { animation: flash 1.8s ease-out; }
-  @keyframes flash { 0% { transform: scale(1.04); background: rgba(52,211,153,0.5); } 100% { transform: scale(1); } }
+  @keyframes flash { 0% { transform: scale(1.04); background: rgba(47,107,196,0.35); } 100% { transform: scale(1); } }
   .empty { flex: 1; display: grid; place-items: center; color: var(--soft); font-size: 24px; font-weight: 800; }
 
   /* Rules column */
@@ -84,8 +84,8 @@
   .rule { display: flex; align-items: center; padding: 8px 12px; border-radius: 14px; background: var(--row); }
   .rule > * + * { margin-left: 12px; }
   .rule .v { flex-shrink: 0; width: 58px; text-align: center; padding: 4px 0; border-radius: 10px; font-family: 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Verdana,sans-serif; font-weight: 700; font-size: var(--rv, 24px); }
-  .rule .v.earn { background: rgba(52,211,153,0.18); color: var(--earn); }
-  .rule .v.lose { background: rgba(251,113,133,0.18); color: var(--lose); }
+  .rule .v.earn { background: rgba(47,107,196,0.14); color: var(--earn); }
+  .rule .v.lose { background: rgba(201,58,98,0.14); color: var(--lose); }
   .rule .t { font-size: var(--rt, 20px); font-weight: 800; line-height: 1.2; }
 </style>
 </head>
@@ -113,7 +113,8 @@
 <script>
   const DB_URL = "https://leaderboard-de-default-rtdb.firebaseio.com/data.json";
   const GROUP_ORDER = ["Group 0", "Group 1", "Group 2", "Group 3"];
-  const GROUP_COLORS = ["#2dd4bf", "#60a5fa", "#c084fc", "#fb923c"];
+  const GROUP_COLORS = ["#f4a7bb", "#8dbbea", "#e07b9b", "#5f8fd6"];
+  const HEAD_TEXT = ["#2b3a55", "#2b3a55", "#ffffff", "#ffffff"];
   const MEDALS = ["🥇", "🥈", "🥉"];
   let lastScores = {};
   let firstLoad = true;
@@ -158,6 +159,7 @@
 
       const card = el("section", "group");
       card.style.setProperty("--c", GROUP_COLORS[gi % GROUP_COLORS.length]);
+      card.style.setProperty("--hc", HEAD_TEXT[gi % HEAD_TEXT.length]);
       const head = el("div", "g-head");
       head.appendChild(el("div", "g-name", g));
       const tot = el("div", "g-total");
