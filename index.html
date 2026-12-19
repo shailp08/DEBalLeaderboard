@@ -6,111 +6,106 @@
 <title>Group Leaderboards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #070b14;
-    --panel: #0e1524;
-    --panel-2: #121b2e;
-    --line: rgba(148, 163, 184, 0.12);
-    --text: #e8edf6;
-    --muted: #7d8aa3;
-    --accent: #5b8cff;
-    --gold: #f5c542;
-    --silver: #c9d2e0;
-    --bronze: #e08a4f;
-    --pos: #3ddc97;
-    --neg: #ff6b6b;
+    --bg: #0b1222;
+    --card: #141d33;
+    --row: #1b2640;
+    --text: #ffffff;
+    --soft: #aab6d3;
+    --earn: #34d399;
+    --lose: #fb7185;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-  body { display: flex; align-items: center; justify-content: center; font-family: 'Inter', system-ui, sans-serif; color: var(--text); cursor: none; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'Nunito', system-ui, sans-serif; color: var(--text); cursor: none; }
 
   /* Fixed 1920x1080 stage, scaled to fit any screen */
   #stage {
     width: 1920px; height: 1080px; flex-shrink: 0;
-    transform-origin: center center;
-    background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(91, 140, 255, 0.16), transparent 70%),
-      var(--bg);
-    padding: 44px 56px 36px;
+    background: radial-gradient(1400px 700px at 50% -20%, #1c2c55 0%, var(--bg) 60%);
+    padding: 36px 44px;
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 28px;
+    grid-template-rows: auto 1fr;
+    gap: 26px;
   }
 
-  header { display: flex; align-items: flex-end; justify-content: space-between; }
-  .title { display: flex; align-items: center; gap: 22px; }
-  .title .mark { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 36px; background: linear-gradient(145deg, #1b2a4d, #0f1830); border: 1px solid var(--line); }
-  h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 68px; letter-spacing: 1px; line-height: 0.9; text-transform: uppercase; }
-  .subtitle { font-size: 18px; color: var(--muted); font-weight: 600; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
-  .status { text-align: right; }
-  .clock { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .live { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); box-shadow: 0 0 12px var(--pos); animation: pulse 2s infinite; }
-  .dot.off { background: var(--neg); box-shadow: 0 0 12px var(--neg); animation: none; }
-  @keyframes pulse { 50% { opacity: 0.35; } }
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .title { display: flex; align-items: center; gap: 20px; }
+  .trophy { font-size: 60px; line-height: 1; }
+  h1 { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: 0.5px; }
+  .status { display: flex; align-items: center; gap: 24px; }
+  .live { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.06); font-size: 22px; font-weight: 800; color: var(--soft); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--earn); animation: pulse 2s infinite; }
+  .dot.off { background: var(--lose); animation: none; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .clock { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 56px; font-variant-numeric: tabular-nums; }
 
-  #groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; min-height: 0; }
-  .group { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px 18px; display: flex; flex-direction: column; min-height: 0; }
-  .g-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-  .g-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 44px; text-transform: uppercase; letter-spacing: 1px; line-height: 1; }
-  .g-meta { text-align: right; color: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-  .g-meta b { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; color: var(--text); letter-spacing: 0; }
+  /* Main layout: 4 groups + rules column */
+  #layout { display: grid; grid-template-columns: repeat(4, 1fr) 370px; gap: 20px; min-height: 0; }
 
-  .rows { flex: 1; display: flex; flex-direction: column; gap: var(--gap, 8px); min-height: 0; }
-  .row { flex-shrink: 0; height: var(--rh, 60px); display: grid; grid-template-columns: var(--rk, 44px) 1fr auto; align-items: center; gap: 14px; padding: 0 16px 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid transparent; transition: background 0.4s; }
-  .row.top1 { background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(245, 197, 66, 0.03)); border-color: rgba(245, 197, 66, 0.25); }
-  .row.top2 { background: linear-gradient(90deg, rgba(201, 210, 224, 0.11), rgba(201, 210, 224, 0.02)); }
-  .row.top3 { background: linear-gradient(90deg, rgba(224, 138, 79, 0.12), rgba(224, 138, 79, 0.02)); }
-  .rank { width: var(--rk, 44px); height: var(--rk, 44px); border-radius: 50%; display: grid; place-items: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: calc(var(--rk, 44px) * 0.5); color: var(--muted); background: rgba(255, 255, 255, 0.05); }
-  .top1 .rank { background: var(--gold); color: #3a2a00; }
-  .top2 .rank { background: var(--silver); color: #1b2230; }
-  .top3 .rank { background: var(--bronze); color: #3a1a05; }
-  .name { font-size: var(--fs, 22px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pts { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: calc(var(--fs, 22px) * 1.35); font-variant-numeric: tabular-nums; }
-  .pts small { font-size: 0.55em; color: var(--muted); margin-left: 4px; font-weight: 600; letter-spacing: 1px; }
-  .pts.neg { color: var(--neg); }
-  .flash { animation: flash 1.6s ease-out; }
-  @keyframes flash { 0% { background: rgba(61, 220, 151, 0.35); } 100% { } }
-  .empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 20px; font-style: italic; }
+  .group { background: var(--card); border-radius: 26px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 3px solid var(--c); }
+  .g-head { background: var(--c); color: #0b1222; padding: 16px 20px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .g-name { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 38px; line-height: 1; white-space: nowrap; }
+  .g-total { text-align: right; line-height: 1; }
+  .g-total b { display: block; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; }
+  .g-total span { font-size: 14px; font-weight: 900; opacity: 0.7; letter-spacing: 0.5px; }
 
-  footer { display: flex; align-items: center; gap: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 24px; overflow: hidden; }
-  .f-label { flex-shrink: 0; font-size: 15px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
-  .rules { display: flex; gap: 14px; flex-wrap: nowrap; overflow: hidden; mask-image: linear-gradient(90deg, #000 92%, transparent); }
-  .rule { flex-shrink: 0; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); font-size: 18px; font-weight: 600; }
-  .rule .v { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; }
-  .rule .v.pos { color: var(--pos); }
-  .rule .v.neg { color: var(--neg); }
+  .rows { flex: 1; min-height: 0; padding: 14px 10px; display: flex; flex-direction: column; gap: var(--gap, 8px); }
+  .row { flex-shrink: 0; height: var(--rh, 56px); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 8px; border-radius: 16px; background: var(--row); }
+  .row.first { background: linear-gradient(90deg, rgba(251,191,36,0.28), rgba(251,191,36,0.08)); box-shadow: inset 0 0 0 2px rgba(251,191,36,0.6); }
+  .rank { flex-shrink: 0; width: var(--rk, 40px); height: var(--rk, 40px); border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--rk, 40px) * 0.48); background: rgba(255,255,255,0.08); color: var(--soft); }
+  .rank.medal { background: none; font-size: calc(var(--rk, 40px) * 0.9); }
+  .name { flex: 1; min-width: 0; font-size: var(--fs, 24px); line-height: 1.1; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pts { flex-shrink: 0; min-width: 62px; text-align: center; padding: 4px 8px; border-radius: 12px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; background: rgba(255,255,255,0.08); }
+  .pts.up { background: rgba(52,211,153,0.18); color: var(--earn); }
+  .pts.down { background: rgba(251,113,133,0.18); color: var(--lose); }
+  .flash { animation: flash 1.8s ease-out; }
+  @keyframes flash { 0% { transform: scale(1.04); background: rgba(52,211,153,0.5); } 100% { transform: scale(1); } }
+  .empty { flex: 1; display: grid; place-items: center; color: var(--soft); font-size: 24px; font-weight: 800; }
+
+  /* Rules column */
+  .rules { background: var(--card); border-radius: 26px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; }
+  .r-title { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; }
+  .r-sec { display: flex; flex-direction: column; gap: 8px; }
+  .r-label { font-size: 20px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+  .r-label.earn { color: var(--earn); }
+  .r-label.lose { color: var(--lose); }
+  .rule { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--row); }
+  .rule .v { flex-shrink: 0; width: 58px; text-align: center; padding: 4px 0; border-radius: 10px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: var(--rv, 24px); }
+  .rule .v.earn { background: rgba(52,211,153,0.18); color: var(--earn); }
+  .rule .v.lose { background: rgba(251,113,133,0.18); color: var(--lose); }
+  .rule .t { font-size: var(--rt, 20px); font-weight: 800; line-height: 1.2; }
 </style>
 </head>
 <body>
 <div id="stage">
   <header>
     <div class="title">
-      <div class="mark">🏆</div>
-      <div>
-        <h1>Group Leaderboards</h1>
-        <div class="subtitle">Live standings</div>
-      </div>
+      <span class="trophy">🏆</span>
+      <h1>Group Leaderboards</h1>
     </div>
     <div class="status">
-      <div class="clock" id="clock">--:--</div>
-      <div class="live"><span class="dot" id="dot"></span><span id="liveText">Connecting</span></div>
+      <span class="live"><span class="dot" id="dot"></span><span id="liveText">Connecting</span></span>
+      <span class="clock" id="clock">--:--</span>
     </div>
   </header>
 
-  <main id="groups"></main>
-
-  <footer>
-    <span class="f-label">Points</span>
-    <div class="rules" id="rules"></div>
-  </footer>
+  <div id="layout">
+    <div id="groups" style="display: contents;"></div>
+    <aside class="rules" id="rules">
+      <div class="r-title">How to get points</div>
+    </aside>
+  </div>
 </div>
 
 <script>
   const DB_URL = "https://leaderboard-de-default-rtdb.firebaseio.com/data.json";
   const GROUP_ORDER = ["Group 0", "Group 1", "Group 2", "Group 3"];
+  const GROUP_COLORS = ["#2dd4bf", "#60a5fa", "#c084fc", "#fb923c"];
+  const MEDALS = ["🥇", "🥈", "🥉"];
   let lastScores = {};
   let firstLoad = true;
 
@@ -123,8 +118,7 @@
   fit();
 
   function tick() {
-    const now = new Date();
-    document.getElementById("clock").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
   setInterval(tick, 1000);
   tick();
@@ -139,38 +133,26 @@
   function renderGroups(groups) {
     const wrap = document.getElementById("groups");
     wrap.innerHTML = "";
-    const names = GROUP_ORDER.concat(Object.keys(groups).filter(g => !GROUP_ORDER.includes(g)));
-    const counts = names.map(g => Object.keys(groups[g] || {}).length);
-    const maxRows = Math.max(1, ...counts);
+    const names = GROUP_ORDER.concat(Object.keys(groups).filter(g => !GROUP_ORDER.includes(g))).slice(0, 4);
+    const maxRows = Math.max(1, ...names.map(g => Object.keys(groups[g] || {}).length));
+    const rowsEls = [];
 
-    // Size rows so the largest group fills the column without scrolling
-    const avail = 630; // usable row area height in px
-    const gap = maxRows > 14 ? 4 : 8;
-    const rh = Math.max(34, Math.min(72, Math.floor((avail - gap * (maxRows - 1)) / maxRows)));
-    const fs = Math.max(15, Math.min(26, Math.round(rh * 0.38)));
-    const rk = Math.max(26, Math.min(44, rh - 16));
-
-    names.forEach(g => {
+    names.forEach((g, gi) => {
       const players = groups[g] || {};
       const sorted = Object.entries(players).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
       const total = sorted.reduce((s, [, v]) => s + (Number(v) || 0), 0);
 
       const card = el("section", "group");
+      card.style.setProperty("--c", GROUP_COLORS[gi % GROUP_COLORS.length]);
       const head = el("div", "g-head");
       head.appendChild(el("div", "g-name", g));
-      const meta = el("div", "g-meta");
-      const b = el("b", null, total + " pts");
-      meta.appendChild(b);
-      meta.appendChild(document.createTextNode(sorted.length + (sorted.length === 1 ? " player" : " players")));
-      head.appendChild(meta);
+      const tot = el("div", "g-total");
+      tot.appendChild(el("b", null, total));
+      tot.appendChild(el("span", null, "TEAM PTS"));
+      head.appendChild(tot);
       card.appendChild(head);
 
       const rows = el("div", "rows");
-      rows.style.setProperty("--rh", rh + "px");
-      rows.style.setProperty("--fs", fs + "px");
-      rows.style.setProperty("--rk", rk + "px");
-      rows.style.setProperty("--gap", gap + "px");
-
       if (sorted.length === 0) {
         rows.appendChild(el("div", "empty", "No players yet"));
       } else {
@@ -178,13 +160,14 @@
         sorted.forEach(([name, score], i) => {
           if (score !== prev) { rank = i + 1; prev = score; }
           const row = el("div", "row");
-          // Medal styling only once someone has actually scored
-          if (score > 0 && rank <= 3) row.classList.add("top" + rank);
-          row.appendChild(el("div", "rank", rank));
+          const scored = score > 0;
+          // Ranks and medals show only once someone has earned points
+          const r = el("div", "rank", scored ? rank : "–");
+          if (scored && rank <= 3) { r.textContent = MEDALS[rank - 1]; r.classList.add("medal"); }
+          if (scored && rank === 1) row.classList.add("first");
+          row.appendChild(r);
           row.appendChild(el("div", "name", name));
-          const pts = el("div", "pts" + (score < 0 ? " neg" : ""), score);
-          pts.appendChild(el("small", null, "PTS"));
-          row.appendChild(pts);
+          row.appendChild(el("div", "pts" + (score > 0 ? " up" : score < 0 ? " down" : ""), score));
           const key = g + "|" + name;
           if (!firstLoad && lastScores[key] !== undefined && lastScores[key] !== score) row.classList.add("flash");
           lastScores[key] = score;
@@ -193,18 +176,76 @@
       }
       card.appendChild(rows);
       wrap.appendChild(card);
+      rowsEls.push(rows);
     });
+
+    // Size rows to fill the tallest group without scrolling, as large as possible
+    const avail = rowsEls[0] ? rowsEls[0].clientHeight - 28 : 700;
+    const gap = maxRows > 14 ? 5 : 8;
+    const rh = Math.max(36, Math.min(80, Math.floor((avail - gap * (maxRows - 1)) / maxRows)));
+    const fs = Math.max(17, Math.min(25, Math.round(rh * 0.44)));
+    const rk = Math.max(28, Math.min(42, rh - 14));
+    rowsEls.forEach(r => {
+      r.style.setProperty("--rh", rh + "px");
+      r.style.setProperty("--fs", fs + "px");
+      r.style.setProperty("--rk", rk + "px");
+      r.style.setProperty("--gap", gap + "px");
+    });
+
+    baseFs = fs;
+    fitNames();
+  }
+
+  // Shrink any long name just enough to show it in full
+  let baseFs = 24;
+  function fitNames() {
+    document.querySelectorAll("#groups .name").forEach(n => {
+      let size = baseFs;
+      n.style.fontSize = size + "px";
+      const fits = () => {
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        return r.getBoundingClientRect().width <= n.getBoundingClientRect().width - 2;
+      };
+      while (!fits() && size > 14) {
+        size -= 1;
+        n.style.fontSize = size + "px";
+      }
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+
+  function cleanText(t) {
+    return String(t || "").replace(/(\S)\(/g, "$1 (").trim();
   }
 
   function renderRules(rules) {
-    const wrap = document.getElementById("rules");
-    wrap.innerHTML = "";
-    (rules || []).forEach(r => {
-      const chip = el("span", "rule");
-      chip.appendChild(el("span", null, r.text));
-      chip.appendChild(el("span", "v " + (r.points < 0 ? "neg" : "pos"), (r.points > 0 ? "+" : "") + r.points));
-      wrap.appendChild(chip);
+    const box = document.getElementById("rules");
+    box.innerHTML = "";
+    box.appendChild(el("div", "r-title", "How to get points"));
+    const earn = (rules || []).filter(r => r.points >= 0);
+    const lose = (rules || []).filter(r => r.points < 0);
+    [["Earn points", "earn", earn], ["Lose points", "lose", lose]].forEach(([label, cls, list]) => {
+      if (!list.length) return;
+      const sec = el("div", "r-sec");
+      sec.appendChild(el("div", "r-label " + cls, label));
+      list.forEach(r => {
+        const item = el("div", "rule");
+        item.appendChild(el("div", "v " + cls, (r.points > 0 ? "+" : "") + r.points));
+        item.appendChild(el("div", "t", cleanText(r.text)));
+        sec.appendChild(item);
+      });
+      box.appendChild(sec);
     });
+    // Shrink rule text a little only if there are too many rules to fit
+    let rt = 20;
+    box.style.setProperty("--rt", rt + "px");
+    box.style.setProperty("--rv", "24px");
+    while (box.scrollHeight > box.clientHeight && rt > 14) {
+      rt -= 1;
+      box.style.setProperty("--rt", rt + "px");
+      box.style.setProperty("--rv", Math.round(rt * 1.2) + "px");
+    }
   }
 
   function setLive(ok) {
