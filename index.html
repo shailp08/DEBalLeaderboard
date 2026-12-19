@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group Leaderboards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top, #1e293b, #0f172a); color: #f8fafc; min-height: 100vh; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; }
+    .top-bar { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.9rem; background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .auth-bar { display: flex; align-items: center; gap: 8px; background: rgba(30, 41, 59, 0.85); padding: 8px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .badge { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; text-transform: uppercase; }
+    .badge-view { background: #334155; color: #94a3b8; }
+    .badge-edit { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-master { background: rgba(168, 85, 247, 0.25); color: #c084fc; }
+    .nav-tabs { width: 100%; max-width: 900px; display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { background: rgba(30, 41, 59, 0.7); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px 18px; border-radius: 12px; font-size: 0.95rem; }
+    .tab-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+    .controls-wrapper, .master-panel, .rules-container { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; width: 100%; max-width: 900px; padding: 22px; margin-bottom: 24px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35); }
+    .controls-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .master-panel { border-color: rgba(192, 132, 252, 0.35); }
+    .hidden { display: none !important; }
+    .control-box { display: flex; flex-direction: column; gap: 10px; }
+    .control-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 700; }
+    .master-title { color: #c084fc; }
+    .input-row { display: flex; gap: 8px; }
+    select, input { background: #0f172a; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; outline: none; width: 100%; }
+    select:focus, input:focus { border-color: #3b82f6; }
+    select:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-group { display: flex; gap: 8px; flex: 1; }
+    button { border: none; border-radius: 10px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; color: white; cursor: pointer; white-space: nowrap; }
+    button:active { transform: scale(0.97); }
+    .btn-add { background: #10b981; flex: 1; }
+    .btn-add:hover { background: #059669; }
+    .btn-remove { background: #ef4444; flex: 1; }
+    .btn-remove:hover { background: #dc2626; }
+    .btn-blue { background: #3b82f6; flex: 1; }
+    .btn-blue:hover { background: #2563eb; }
+    .btn-purple { background: #9333ea; }
+    .btn-purple:hover { background: #7e22ce; }
+    .btn-gray { background: #475569; }
+    .btn-gray:hover { background: #334155; }
+    .master-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-top: 6px; }
+    .master-card { background: #0f172a; border: 1px solid rgba(192, 132, 252, 0.3); padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .master-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: #e2e8f0; }
+    .code-status { font-family: monospace; color: #c084fc; font-size: 0.95rem; }
+    .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 22px; width: 100%; max-width: 900px; }
+    .group-card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 22px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35); }
+    .group-card.unlocked-group { border-color: rgba(16, 185, 129, 0.45); }
+    .group-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .player-count { font-size: 0.8rem; color: #94a3b8; background: #0f172a; padding: 4px 10px; border-radius: 12px; }
+    .board { display: flex; flex-direction: column; gap: 10px; }
+    .empty-msg { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 24px 0; font-style: italic; }
+    .player-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); gap: 10px; }
+    .player-info, .right-side { display: flex; align-items: center; gap: 10px; }
+    .rank { width: 26px; height: 26px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.8rem; background: #334155; color: #94a3b8; flex-shrink: 0; }
+    .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: #422006; }
+    .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+    .rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #431407; }
+    .name { font-weight: 600; font-size: 0.95rem; }
+    .score { font-weight: 700; font-size: 1rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+    .pts-pos { color: #34d399 !important; background: rgba(16, 185, 129, 0.15) !important; }
+    .pts-neg { color: #f87171 !important; background: rgba(239, 68, 68, 0.15) !important; }
+    .edit-btn { background: rgba(59, 130, 246, 0.2); color: #60a5fa; width: 26px; height: 26px; border-radius: 8px; padding: 0; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .edit-btn:hover { background: #3b82f6; color: white; }
+    .delete-btn { background: rgba(239, 68, 68, 0.15); color: #f87171; width: 26px; height: 26px; border-radius: 8px; padding: 0; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .delete-btn:hover { background: #ef4444; color: white; }
+    @media (max-width: 450px) { .groups-grid { grid-template-columns: 1fr; } }
+    /* Base responsive reset */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* 📱 Mobile Portrait Optimization (Phones) */
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .container, main, section, div {
+    max-width: 100% !important;
+  }
+  button, input, select {
+    width: 100%;
+    margin-bottom: 8px;
+    min-height: 44px; /* Touch-friendly tap targets */
+    font-size: 16px;  /* Prevents iPhone auto-zoom on input focus */
+  }
+}
+
+/* 📺 TV & Widescreen Display Mode (16:9 Big Screens) */
+@media (min-width: 1600px) and (min-aspect-ratio: 16/9) {
+  html {
+    font-size: 24px; /* Scales text up for distance viewing */
+  }
+  body {
+    max-width: 92vw;
+    margin: 0 auto;
+    padding: 2vh 3vw;
+  }
+  button, input, select {
+    padding: 14px 22px;
+    font-size: 1.1rem;
+  }
+}
+
+  </style>
+</head>
+<script>
+  // Enforce a 25-point maximum on all number inputs
+  function enforceMaxPoints() {
+    const numberInputs = document.querySelectorAll('input[type="number"]');
+    numberInputs.forEach(input => {
+      input.setAttribute('max', '25');
+      if (!input.dataset.capped) {
+        input.dataset.capped = 'true';
+        input.addEventListener('input', () => {
+          if (parseFloat(input.value) > 25) {
+            input.value = 25;
+          }
+        });
+      }
+    });
+  }
+
+  // Run immediately and whenever new inputs appear on screen
+  enforceMaxPoints();
+  const observer = new MutationObserver(enforceMaxPoints);
+  observer.observe(document.body, { childList: true, subtree: true });
+</script>
+
+<body>
+  <div class="top-bar">
+    <h1>🏆 Group Leaderboards</h1>
+    <div class="auth-bar">
+      <span id="roleBadge" class="badge badge-view">View Only</span>
+      <input type="password" id="accessInput" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="width: 125px; text-align: center; letter-spacing: 2px;" onkeydown="if(event.key==='Enter') unlock()" />
+      <button type="button" id="unlockBtn" class="btn-blue" onclick="unlock()">Unlock</button>
+      <button type="button" id="lockBtn" class="btn-gray hidden" onclick="lock()">Lock</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button type="button" id="tabBoard" class="tab-btn active" onclick="switchTab('board')">🏆 Leaderboards</button>
+    <button type="button" id="tabRules" class="tab-btn" onclick="switchTab('rules')">📜 Rules & Points</button>
+  </div>
+  <div id="masterPanel" class="master-panel hidden">
+    <div class="control-box">
+      <span class="control-title master-title">👑 Master Access Control — Group Codes</span>
+      <div class="master-grid" id="masterGrid"></div>
+    </div>
+  </div>
+  <div id="boardPage" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <div id="editorControls" class="controls-wrapper hidden">
+      <div class="control-box">
+        <span class="control-title">Update Points</span>
+        <div class="input-row">
+          <select id="scoreGroupSelect" onchange="updateDropdown()"></select>
+          <select id="playerSelect"></select>
+        </div>
+        <div class="input-row">
+          <select id="ruleSelect"></select>
+          <button type="button" class="btn-add" style="flex: 0.5;" onclick="applyRulePoints()">Apply</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="amount" placeholder="Or custom pts (e.g. 5)" min="1" />
+          <div class="btn-group" style="flex: 1.4;">
+            <button type="button" class="btn-add" onclick="updateScore('add')">+ Add</button>
+            <button type="button" class="btn-remove" onclick="updateScore('remove')">- Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-box">
+        <span class="control-title">Manage Players</span>
+        <div class="input-row">
+          <select id="addGroupSelect" onchange="updateManageDropdown()"></select>
+          <input type="text" id="newPlayerName" placeholder="New player name..." onkeydown="if(event.key==='Enter') addPlayer()" />
+          <button type="button" class="btn-blue" onclick="addPlayer()">+ Add</button>
+        </div>
+        <div class="input-row">
+          <select id="managePlayerSelect"></select>
+          <button type="button" class="btn-purple" onclick="renameSelectedPlayer()">✎ Rename</button>
+          <button type="button" class="btn-remove" onclick="removeSelectedPlayer()">- Remove</button>
+        </div>
+      </div>
+
+    </div>
+    <div class="groups-grid" id="groupsGrid"></div>
+  </div>
+  <div id="rulesPage" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <div id="masterRuleControls" class="master-panel hidden">
+      <div class="control-box">
+        <span class="control-title master-title">👑 Master Rule Editor — Add or Remove Rules</span>
+        <div class="input-row">
+          <input type="text" id="ruleTextInput" placeholder="Rule description..." onkeydown="if(event.key==='Enter') addRule()" />
+          <input type="number" id="rulePointsInput" placeholder="Pts (e.g. 10 or -5)" style="max-width: 165px;" onkeydown="if(event.key==='Enter') addRule()" />
+          <button type="button" class="btn-purple" onclick="addRule()">+ Add Rule</button>
+          <button type="button" class="btn-remove" onclick="removeRuleByText()">- Remove Rule</button>
+        </div>
+      </div>
+    </div>
+    <div class="rules-container">
+      <div class="group-header">
+        <h2>📜 Official Rules & Point Values</h2>
+        <span class="player-count" id="ruleCount">0 rules</span>
+      </div>
+      <div class="board" id="rulesList"></div>
+    </div>
+  </div>
+  <script>
+    const DB_URL = "https://leaderboard-de-default-rtdb.firebaseio.com/data.json";
+    const MASTER_CODE = "1907";
+    let groupCodes = { "Group 0": "1000", "Group 1": "1003", "Group 2": "2424", "Group 3": "3121" };
+    let unlockedScope = null;
+    let activeTab = "board";
+    let groups = {
+      "Group 0": {},
+      "Group 1": { player1: 0, player2: 0, player3: 0, player4: 0, player5: 0, player6: 0, player7: 0 },
+      "Group 2": {},
+      "Group 3": {}
+    };
+    let rules = [
+      { text: "Win a match", points: 10 },
+      { text: "Penalty / Foul", points: -5 }
+    ];
+
+    async function save() {
+      try {
+        await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ groups, groupCodes, rules })
+        });
+      } catch (e) {
+        alert("Could not save to cloud. Check your internet connection!");
+      }
+    }
+
+    async function loadFromCloud() {
+      try {
+        const res = await fetch(DB_URL);
+        const data = await res.json();
+        if (data) {
+          if (data.groups) {
+            ["Group 0", "Group 1", "Group 2", "Group 3"].forEach(g => {
+              groups[g] = data.groups[g] || {};
+            });
+          }
+          if (data.groupCodes) groupCodes = data.groupCodes;
+          if (data.rules) rules = data.rules;
+          render();
+          renderRules();
+        } else {
+          save();
+        }
+      } catch (e) {
+        console.log("Waiting for Firebase connection...");
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabBoard").classList.toggle("active", tab === "board");
+      document.getElementById("tabRules").classList.toggle("active", tab === "rules");
+      document.getElementById("boardPage").classList.toggle("hidden", tab !== "board");
+      document.getElementById("rulesPage").classList.toggle("hidden", tab !== "rules");
+      updatePermissionsUI();
+      if (tab === "rules") renderRules();
+    }
+
+    function canEditGroup(grp) {
+      return unlockedScope === "ALL" || unlockedScope === grp;
+    }
+
+    function unlock() {
+      const code = document.getElementById("accessInput").value.trim();
+      if (!code) return;
+      if (code === MASTER_CODE) {
+        unlockedScope = "ALL";
+      } else {
+        const matchedGroup = Object.keys(groupCodes).find(g => groupCodes[g] && groupCodes[g] === code);
+        if (matchedGroup) {
+          unlockedScope = matchedGroup;
+        } else {
+          alert("Invalid 4-digit code!");
+          return;
+        }
+      }
+      document.getElementById("accessInput").value = "";
+      updatePermissionsUI();
+      render();
+      renderRules();
+    }
+
+    function lock() {
+      unlockedScope = null;
+      updatePermissionsUI();
+      render();
+      renderRules();
+    }
+
+    function updatePermissionsUI() {
+      const badge = document.getElementById("roleBadge");
+      const accessInput = document.getElementById("accessInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const lockBtn = document.getElementById("lockBtn");
+      const masterPanel = document.getElementById("masterPanel");
+      const editorControls = document.getElementById("editorControls");
+      const masterRuleControls = document.getElementById("masterRuleControls");
+      if (!unlockedScope) {
+        badge.textContent = "View Only";
+        badge.className = "badge badge-view";
+        accessInput.classList.remove("hidden");
+        unlockBtn.classList.remove("hidden");
+        lockBtn.classList.add("hidden");
+        masterPanel.classList.add("hidden");
+        editorControls.classList.add("hidden");
+        masterRuleControls.classList.add("hidden");
+        return;
+      }
+      accessInput.classList.add("hidden");
+      unlockBtn.classList.add("hidden");
+      lockBtn.classList.remove("hidden");
+      editorControls.classList.remove("hidden");
+      if (unlockedScope === "ALL") {
+        badge.textContent = "Master Access";
+        badge.className = "badge badge-master";
+        masterPanel.classList.toggle("hidden", activeTab !== "board");
+        masterRuleControls.classList.remove("hidden");
+        renderMasterPanel();
+      } else {
+        badge.textContent = unlockedScope + " Editor";
+        badge.className = "badge badge-edit";
+        masterPanel.classList.add("hidden");
+        masterRuleControls.classList.add("hidden");
+      }
+      const allowedGroups = unlockedScope === "ALL" ? Object.keys(groups) : [unlockedScope];
+      ["scoreGroupSelect", "addGroupSelect"].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = "";
+        allowedGroups.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          sel.appendChild(opt);
+        });
+        if (unlockedScope === "ALL") sel.value = "Group 1";
+        sel.disabled = allowedGroups.length === 1;
+      });
+    }
+
+    function renderRules() {
+      const list = document.getElementById("rulesList");
+      document.getElementById("ruleCount").textContent = rules.length + (rules.length === 1 ? " rule" : " rules");
+      document.getElementById("masterRuleControls").classList.toggle("hidden", unlockedScope !== "ALL");
+      list.innerHTML = "";
+      if (rules.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-msg";
+        empty.textContent = "No rules added yet.";
+        list.appendChild(empty);
+        return;
+      }
+      rules.forEach((r, i) => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        const info = document.createElement("div");
+        info.className = "player-info";
+        const rank = document.createElement("div");
+        rank.className = "rank";
+        rank.textContent = i + 1;
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = r.text;
+        info.appendChild(rank);
+        info.appendChild(name);
+        const right = document.createElement("div");
+        right.className = "right-side";
+        const score = document.createElement("span");
+        score.className = "score " + (r.points < 0 ? "pts-neg" : "pts-pos");
+        score.textContent = (r.points > 0 ? "+" : "") + r.points + " pts";
+        right.appendChild(score);
+        if (unlockedScope === "ALL") {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "edit-btn";
+          editBtn.title = "Edit rule";
+          editBtn.textContent = "✎";
+          editBtn.onclick = () => editRule(i);
+          right.appendChild(editBtn);
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-btn";
+          delBtn.title = "Delete rule";
+          delBtn.textContent = "×";
+          delBtn.onclick = () => removeRule(i);
+          right.appendChild(delBtn);
+        }
+        row.appendChild(info);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+      updateRuleDropdown();
+    }
+
+
+    function addRule() {
+      if (unlockedScope !== "ALL") return;
+      const text = document.getElementById("ruleTextInput").value.trim();
+      const points = parseInt(document.getElementById("rulePointsInput").value);
+      if (!text) return alert("Please enter a rule description!");
+      if (isNaN(points)) return alert("Please enter a valid number for points (e.g. 10 or -5)!");
+      rules.push({ text, points });
+      save();
+      document.getElementById("ruleTextInput").value = "";
+      document.getElementById("rulePointsInput").value = "";
+      renderRules();
+    }
+
+    function editRule(i) {
+      if (unlockedScope !== "ALL") return;
+      const newText = prompt("Edit rule description:", rules[i].text);
+      if (newText === null || !newText.trim()) return;
+      const newPtsRaw = prompt("Edit point value (e.g. 10 or -5):", rules[i].points);
+      if (newPtsRaw === null) return;
+      const newPts = parseInt(newPtsRaw);
+      if (isNaN(newPts)) return alert("Please enter a valid number for points!");
+      rules[i] = { text: newText.trim(), points: newPts };
+      save();
+      renderRules();
+    }
+
+    function removeRule(i) {
+      if (unlockedScope !== "ALL") return;
+      if (confirm("Delete this rule?")) {
+        rules.splice(i, 1);
+        save();
+        renderRules();
+      }
+    }
+
+    function removeRuleByText() {
+      if (unlockedScope !== "ALL") return;
+      const typed = document.getElementById("ruleTextInput").value.trim();
+      if (!typed) return alert("Type the rule name (or rule number) in the description box to remove it.");
+      const num = parseInt(typed);
+      const index = (!isNaN(num) && num >= 1 && num <= rules.length)
+        ? num - 1
+        : rules.findIndex(r => r.text.toLowerCase() === typed.toLowerCase());
+      if (index === -1) return alert('Rule "' + typed + '" not found!');
+      if (confirm('Delete rule "' + rules[index].text + '"?')) {
+        rules.splice(index, 1);
+        save();
+        document.getElementById("ruleTextInput").value = "";
+        renderRules();
+      }
+    }
+    function renderMasterPanel() {
+      const grid = document.getElementById("masterGrid");
+      grid.innerHTML = "";
+      Object.keys(groups).forEach(grp => {
+        const currentCode = groupCodes[grp];
+        const card = document.createElement("div");
+        card.className = "master-card";
+        const top = document.createElement("div");
+        top.className = "master-card-top";
+        const label = document.createElement("span");
+        label.textContent = grp;
+        const status = document.createElement("span");
+        status.className = "code-status";
+        status.textContent = currentCode ? currentCode : "LOCKED";
+        top.appendChild(label);
+        top.appendChild(status);
+        const row = document.createElement("div");
+        row.className = "input-row";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 4;
+        inp.inputMode = "numeric";
+        inp.placeholder = "New 4-digit";
+        const setBtn = document.createElement("button");
+        setBtn.type = "button";
+        setBtn.className = "btn-purple";
+        setBtn.textContent = "Set";
+        setBtn.onclick = () => setGroupCode(grp, inp.value.trim());
+        const offBtn = document.createElement("button");
+        offBtn.type = "button";
+        offBtn.className = "btn-remove";
+        offBtn.textContent = "Off";
+        offBtn.onclick = () => disableGroupCode(grp);
+        row.appendChild(inp);
+        row.appendChild(setBtn);
+        row.appendChild(offBtn);
+        card.appendChild(top);
+        card.appendChild(row);
+        grid.appendChild(card);
+      });
+    }
+
+    function setGroupCode(grp, newCode) {
+      if (unlockedScope !== "ALL") return;
+      if (!/^\d{4}$/.test(newCode)) return alert("Please enter a 4-digit number!");
+      if (newCode === MASTER_CODE || Object.values(groupCodes).includes(newCode)) {
+        return alert("That code is already used by Master or another group!");
+      }
+      groupCodes[grp] = newCode;
+      save();
+      renderMasterPanel();
+    }
+
+    function disableGroupCode(grp) {
+      if (unlockedScope !== "ALL") return;
+      if (confirm("Disable access code for " + grp + "? Only you will be able to edit it.")) {
+        groupCodes[grp] = null;
+        save();
+        renderMasterPanel();
+      }
+    }
+
+    function updateDropdown() {
+      const grp = document.getElementById("scoreGroupSelect").value;
+      if (!grp) return;
+      const sel = document.getElementById("playerSelect");
+      const prev = sel.value;
+      const names = Object.keys(groups[grp]);
+      sel.innerHTML = "";
+      if (names.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "(No players)";
+        sel.appendChild(opt);
+        return;
+      }
+      names.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        sel.appendChild(opt);
+      });
+      if (names.includes(prev)) sel.value = prev;
+    }
+
+    function render() {
+      const grid = document.getElementById("groupsGrid");
+      grid.innerHTML = "";
+      const visibleGroups = (!unlockedScope || unlockedScope === "ALL")
+        ? Object.keys(groups)
+        : [unlockedScope];
+      visibleGroups.forEach(grp => {
+        const editable = canEditGroup(grp);
+        const sorted = Object.entries(groups[grp]).sort((a, b) => b[1] - a[1]);
+        const card = document.createElement("div");
+        card.className = editable ? "group-card unlocked-group" : "group-card";
+        const header = document.createElement("div");
+        header.className = "group-header";
+        const h2 = document.createElement("h2");
+        h2.textContent = grp + (editable ? " 🔓" : "");
+        const count = document.createElement("span");
+        count.className = "player-count";
+        count.textContent = sorted.length + (sorted.length === 1 ? " player" : " players");
+        header.appendChild(h2);
+        header.appendChild(count);
+        card.appendChild(header);
+        const board = document.createElement("div");
+        board.className = "board";
+        if (sorted.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-msg";
+          empty.textContent = "No players in " + grp + " yet";
+          board.appendChild(empty);
+        } else {
+          sorted.forEach(([name, score], i) => {
+            const row = document.createElement("div");
+            row.className = "player-row";
+            const info = document.createElement("div");
+            info.className = "player-info";
+            const rank = document.createElement("div");
+            rank.className = i < 3 ? "rank rank-" + (i + 1) : "rank";
+            rank.textContent = i + 1;
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "name";
+            nameSpan.textContent = name;
+            info.appendChild(rank);
+            info.appendChild(nameSpan);
+            const right = document.createElement("div");
+            right.className = "right-side";
+            const scoreSpan = document.createElement("span");
+            scoreSpan.className = "score";
+            scoreSpan.textContent = score + " pts";
+            right.appendChild(scoreSpan);
+            if (editable) {
+              const del = document.createElement("button");
+              del.type = "button";
+              del.className = "delete-btn";
+              del.textContent = "×";
+              del.onclick = () => removePlayer(grp, name);
+              right.appendChild(del);
+            }
+            row.appendChild(info);
+            row.appendChild(right);
+            board.appendChild(row);
+          });
+        }
+        card.appendChild(board);
+        grid.appendChild(card);
+      });
+      if (unlockedScope) {
+        updateDropdown();
+        updateManageDropdown();
+      }
+    }
+
+
+    function updateScore(action) {
+      const grp = document.getElementById("scoreGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const name = document.getElementById("playerSelect").value;
+      const amt = parseInt(document.getElementById("amount").value);
+      if (!name || isNaN(amt) || amt <= 0) return;
+      groups[grp][name] += action === "add" ? amt : -amt;
+      save();
+      document.getElementById("amount").value = "";
+      render();
+    }
+
+    function addPlayer() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const input = document.getElementById("newPlayerName");
+      const name = input.value.trim();
+      if (!name) return;
+      if (Object.prototype.hasOwnProperty.call(groups[grp], name)) {
+        alert(name + " is already in " + grp + "!");
+        return;
+      }
+      groups[grp][name] = 0;
+      save();
+      input.value = "";
+      document.getElementById("scoreGroupSelect").value = grp;
+      render();
+      document.getElementById("playerSelect").value = name;
+    }
+
+    function renamePlayerFromInput() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const input = document.getElementById("newPlayerName");
+      const typedName = input.value.trim();
+      if (!typedName) return alert("Type the current player's name in the box first, then click Rename.");
+      const exactMatch = Object.keys(groups[grp]).find(n => n.toLowerCase() === typedName.toLowerCase());
+      if (!exactMatch) return alert('"' + typedName + '" was not found in ' + grp + '!');
+      const newName = prompt("Rename " + exactMatch + " to:", exactMatch);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed || trimmed === exactMatch) return;
+      if (Object.prototype.hasOwnProperty.call(groups[grp], trimmed)) {
+        return alert('"' + trimmed + '" is already in ' + grp + '!');
+      }
+      groups[grp][trimmed] = groups[grp][exactMatch];
+      delete groups[grp][exactMatch];
+      save();
+      input.value = "";
+      render();
+    }
+
+    function removePlayerFromInput() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const input = document.getElementById("newPlayerName");
+      const typedName = input.value.trim();
+      if (!typedName) return alert("Type the player's name to remove from " + grp + ".");
+      const exactMatch = Object.keys(groups[grp]).find(n => n.toLowerCase() === typedName.toLowerCase());
+      if (!exactMatch) return alert('"' + typedName + '" was not found in ' + grp + '!');
+      if (confirm("Remove " + exactMatch + " from " + grp + "?")) {
+        delete groups[grp][exactMatch];
+        save();
+        input.value = "";
+        render();
+      }
+    }
+
+    function removePlayer(grp, name) {
+      if (!canEditGroup(grp)) return;
+      if (confirm("Remove " + name + " from " + grp + "?")) {
+        delete groups[grp][name];
+        save();
+        render();
+      }
+    }
+
+    function updateRuleDropdown() {
+      const sel = document.getElementById("ruleSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      if (rules.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "(No rules available)";
+        sel.appendChild(opt);
+        return;
+      }
+      rules.forEach((r, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        const sign = r.points > 0 ? "+" : "";
+        opt.textContent = r.text + " (" + sign + r.points + " pts)";
+        sel.appendChild(opt);
+      });
+      if (prev !== "" && rules[prev]) sel.value = prev;
+    }
+
+    function applyRulePoints() {
+      const grp = document.getElementById("scoreGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const name = document.getElementById("playerSelect").value;
+      const ruleIdx = document.getElementById("ruleSelect").value;
+      if (!name || ruleIdx === "" || !rules[ruleIdx]) return;
+      groups[grp][name] += rules[ruleIdx].points;
+      save();
+      render();
+    }
+
+    function updateManageDropdown() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!grp) return;
+      const sel = document.getElementById("managePlayerSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      const names = Object.keys(groups[grp]);
+      sel.innerHTML = "";
+      if (names.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "(No players)";
+        sel.appendChild(opt);
+        return;
+      }
+      names.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        sel.appendChild(opt);
+      });
+      if (names.includes(prev)) sel.value = prev;
+    }
+
+    function renameSelectedPlayer() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const exactMatch = document.getElementById("managePlayerSelect").value;
+      if (!exactMatch) return alert("No player selected in " + grp + "!");
+      const newName = prompt("Rename " + exactMatch + " to:", exactMatch);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed || trimmed === exactMatch) return;
+      if (Object.prototype.hasOwnProperty.call(groups[grp], trimmed)) {
+        return alert('"' + trimmed + '" is already in ' + grp + '!');
+      }
+      groups[grp][trimmed] = groups[grp][exactMatch];
+      delete groups[grp][exactMatch];
+      save();
+      render();
+    }
+
+    function removeSelectedPlayer() {
+      const grp = document.getElementById("addGroupSelect").value;
+      if (!canEditGroup(grp)) return;
+      const exactMatch = document.getElementById("managePlayerSelect").value;
+      if (!exactMatch) return alert("No player selected in " + grp + "!");
+      if (confirm("Remove " + exactMatch + " from " + grp + "?")) {
+        delete groups[grp][exactMatch];
+        save();
+        render();
+      }
+    }
+
+    render();
+    renderRules();
+    loadFromCloud();
+    setInterval(loadFromCloud, 3000);
+  </script>
+  <!-- ACTIVITY LOG ADD-ON (FIXED) -->
+  <script>
+    (function() {
+      const LOG_URL = DB_URL.replace("/data.json", "/logs.json");
+      let activityLog = [];
+      let isLogTabOpen = false;
+
+      ["activityLogBox", "logPage"].forEach(id => {
+        const old = document.getElementById(id);
+        if (old) old.remove();
+      });
+
+      const logPage = document.createElement("div");
+      logPage.id = "logPage";
+      logPage.style.cssText = "display: none; width: 100%; max-width: 900px; margin: 0 auto;";
+      logPage.innerHTML = `
+        <div class="rules-container">
+          <div class="group-header">
+            <h2>🕒 Activity Log</h2>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="player-count" id="logCount">0 entries</span>
+              <button type="button" id="clearLogBtn" class="btn-remove" style="display: none; padding: 5px 10px; font-size: 0.78rem;">Clear Log</button>
+            </div>
+          </div>
+          <div class="board" id="activityLogList"></div>
+        </div>
+      `;
+      document.body.appendChild(logPage);
+
+      const navBar = document.querySelector(".nav-tabs");
+      let tabLogBtn = document.getElementById("tabLog");
+      if (navBar && !tabLogBtn) {
+        tabLogBtn = document.createElement("button");
+        tabLogBtn.type = "button";
+        tabLogBtn.id = "tabLog";
+        tabLogBtn.className = "tab-btn";
+        tabLogBtn.style.display = "none";
+        tabLogBtn.textContent = "🕒 Activity Log";
+        tabLogBtn.onclick = openLogTab;
+        navBar.appendChild(tabLogBtn);
+      }
+
+      document.querySelectorAll(".nav-tabs .tab-btn").forEach(btn => {
+        if (btn.id !== "tabLog") {
+          btn.addEventListener("click", () => {
+            isLogTabOpen = false;
+            logPage.style.display = "none";
+            if (tabLogBtn) tabLogBtn.classList.remove("active");
+          });
+        }
+      });
+
+      function openLogTab() {
+        if (!unlockedScope) return;
+        isLogTabOpen = true;
+        const boardPage = document.getElementById("boardPage");
+        const rulesPage = document.getElementById("rulesPage");
+        if (boardPage) boardPage.classList.add("hidden");
+        if (rulesPage) rulesPage.classList.add("hidden");
+        logPage.style.display = "block";
+        document.querySelectorAll(".nav-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+        if (tabLogBtn) tabLogBtn.classList.add("active");
+        renderActivityLog();
+      }
+
+      async function saveLogs() {
+        try {
+          await fetch(LOG_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(activityLog)
+          });
+        } catch (e) {}
+      }
+
+      async function loadLogs() {
+        try {
+          const res = await fetch(LOG_URL);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            activityLog = data;
+            renderActivityLog();
+          }
+        } catch (e) {}
+      }
+
+      function renderActivityLog() {
+        const list = document.getElementById("activityLogList");
+        const countEl = document.getElementById("logCount");
+        const clearBtn = document.getElementById("clearLogBtn");
+        if (!list) return;
+
+        if (tabLogBtn) tabLogBtn.style.display = unlockedScope ? "inline-block" : "none";
+        const customAmt = document.getElementById("amount");
+        if (customAmt && customAmt.parentElement) {
+          customAmt.parentElement.style.display = unlockedScope === "ALL" ? "flex" : "none";
+        }
+
+        if (!unlockedScope) {
+          if (isLogTabOpen) {
+            isLogTabOpen = false;
+            logPage.style.display = "none";
+            const tabBoard = document.getElementById("tabBoard");
+            if (tabBoard) tabBoard.click();
+          }
+          return;
+        }
+
+        const visibleLogs = unlockedScope === "ALL"
+          ? activityLog
+          : activityLog.filter(item => item.group === unlockedScope);
+
+        countEl.textContent = visibleLogs.length + (visibleLogs.length === 1 ? " entry" : " entries");
+        if (clearBtn) {
+          clearBtn.style.display = unlockedScope === "ALL" ? "inline-block" : "none";
+          clearBtn.onclick = function() {
+            if (unlockedScope !== "ALL") return;
+            if (confirm("Clear the entire activity log for all devices?")) {
+              activityLog = [];
+              saveLogs();
+              renderActivityLog();
+            }
+          };
+        }
+
+        list.innerHTML = "";
+        if (visibleLogs.length === 0) {
+          list.innerHTML = '<div class="empty-msg">No point changes recorded yet.</div>';
+          return;
+        }
+
+        visibleLogs.forEach(item => {
+          const sign = item.points > 0 ? "+" : "";
+          const color = item.points < 0 ? "pts-neg" : "pts-pos";
+          list.innerHTML += `
+            <div class="player-row" style="flex-wrap: wrap;">
+              <div class="player-info" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                <span class="name">${item.editor} → ${item.player} (${item.group})</span>
+                <span style="font-size: 0.8rem; color: #94a3b8;">${item.reason} • ${item.time}</span>
+              </div>
+              <div class="right-side">
+                <span class="score ${color}">${sign}${item.points} pts</span>
+              </div>
+            </div>`;
+        });
+      }
+
+      setInterval(renderActivityLog, 500);
+
+      document.addEventListener("click", function(e) {
+        const btn = e.target.closest("button");
+        if (!btn || !unlockedScope) return;
+        const txt = btn.textContent.trim();
+        if (txt === "Apply" || txt === "+ Add" || txt === "- Remove") {
+          const grpEl = document.getElementById("scoreGroupSelect");
+          const plrEl = document.getElementById("playerSelect");
+          if (!grpEl || !plrEl || !plrEl.value) return;
+          const grp = grpEl.value;
+          const plr = plrEl.value;
+          const oldScore = (groups[grp] && typeof groups[grp][plr] === "number") ? groups[grp][plr] : null;
+          if (oldScore === null) return;
+
+          setTimeout(() => {
+            const newScore = groups[grp][plr];
+            const diff = newScore - oldScore;
+            if (diff !== 0) {
+              const editor = unlockedScope === "ALL" ? "Master" : unlockedScope + " Admin";
+              const ruleSel = document.getElementById("ruleSelect");
+              const reason = (txt === "Apply" && ruleSel && rules[ruleSel.value]) ? rules[ruleSel.value].text : "Custom points";
+              const now = new Date();
+              const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " • " + now.toLocaleDateString([], { month: "short", day: "numeric" });
+              activityLog.unshift({ editor, group: grp, player: plr, points: diff, reason, time: timeStr });
+              if (activityLog.length > 100) activityLog.length = 100;
+              saveLogs();
+              renderActivityLog();
+            }
+          }, 50);
+        }
+      }, true);
+
+      renderActivityLog();
+      loadLogs();
+      setInterval(loadLogs, 3000);
+    })();
+  </script>
+
+
+  <script>
+    (function() {
+      const LOG_URL = DB_URL.replace("/data.json", "/logs.json");
+      let activityLog = [];
+
+      async function saveLogs() {
+        try {
+          await fetch(LOG_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(activityLog)
+          });
+        } catch (e) {}
+      }
+
+      async function loadLogs() {
+        try {
+          const res = await fetch(LOG_URL);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            activityLog = data;
+            renderActivityLog();
+          }
+        } catch (e) {}
+      }
+
+      function renderActivityLog() {
+        const box = document.getElementById("activityLogBox");
+        const list = document.getElementById("activityLogList");
+        const countEl = document.getElementById("logCount");
+        const clearBtn = document.getElementById("clearLogBtn");
+        if (!box || !list) return;
+
+        // Hide completely in View Only mode so kids cannot see it
+        if (!unlockedScope) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+
+        // Show custom points input ONLY for Master (1907), hide it from Group Admins
+        const customAmt = document.getElementById("amount");
+        if (customAmt && customAmt.parentElement) {
+          customAmt.parentElement.classList.toggle("hidden", unlockedScope !== "ALL");
+        }
+
+
+        // Master sees all groups; Group Admins only see their own group's log
+        const visibleLogs = unlockedScope === "ALL"
+          ? activityLog
+          : activityLog.filter(item => item.group === unlockedScope);
+
+        countEl.textContent = visibleLogs.length + (visibleLogs.length === 1 ? " entry" : " entries");
+        if (clearBtn) clearBtn.classList.toggle("hidden", unlockedScope !== "ALL");
+        list.innerHTML = "";
+
+        if (visibleLogs.length === 0) {
+          list.innerHTML = '<div class="empty-msg">No point changes recorded yet.</div>';
+          return;
+        }
+
+        visibleLogs.forEach(item => {
+          const sign = item.points > 0 ? "+" : "";
+          const color = item.points < 0 ? "pts-neg" : "pts-pos";
+          list.innerHTML += `
+            <div class="player-row" style="flex-wrap: wrap;">
+              <div class="player-info" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                <span class="name">${item.editor} → ${item.player} (${item.group})</span>
+                <span style="font-size: 0.8rem; color: #94a3b8;">${item.reason} • ${item.time}</span>
+              </div>
+              <div class="right-side">
+                <span class="score ${color}">${sign}${item.points} pts</span>
+              </div>
+            </div>`;
+        });
+      }
+
+      window.clearActivityLog = function() {
+        if (unlockedScope !== "ALL") return;
+        if (confirm("Clear the entire activity log for all devices?")) {
+          activityLog = [];
+          saveLogs();
+          renderActivityLog();
+        }
+      };
+
+      // Update visibility right when someone unlocks or locks
+      setInterval(renderActivityLog, 500);
+
+      // Record point changes when Apply, + Add, or - Remove is clicked
+      document.addEventListener("click", function(e) {
+        const btn = e.target.closest("button");
+        if (!btn || !unlockedScope) return;
+        const txt = btn.textContent.trim();
+        if (txt === "Apply" || txt === "+ Add" || txt === "- Remove") {
+          const grpEl = document.getElementById("scoreGroupSelect");
+          const plrEl = document.getElementById("playerSelect");
+          if (!grpEl || !plrEl || !plrEl.value) return;
+          const grp = grpEl.value;
+          const plr = plrEl.value;
+          const oldScore = (groups[grp] && typeof groups[grp][plr] === "number") ? groups[grp][plr] : null;
+          if (oldScore === null) return;
+
+          setTimeout(() => {
+            const newScore = groups[grp][plr];
+            const diff = newScore - oldScore;
+            if (diff !== 0) {
+              const editor = unlockedScope === "ALL" ? "Master" : unlockedScope + " Admin";
+              const ruleSel = document.getElementById("ruleSelect");
+              const reason = (txt === "Apply" && ruleSel && rules[ruleSel.value]) ? rules[ruleSel.value].text : "Custom points";
+              const now = new Date();
+              const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " • " + now.toLocaleDateString([], { month: "short", day: "numeric" });
+              activityLog.unshift({ editor, group: grp, player: plr, points: diff, reason, time: timeStr });
+              if (activityLog.length > 100) activityLog.length = 100;
+              saveLogs();
+              renderActivityLog();
+            }
+          }, 50);
+        }
+      }, true);
+
+      renderActivityLog();
+      loadLogs();
+      setInterval(loadLogs, 3000);
+    })();
+  </script>
