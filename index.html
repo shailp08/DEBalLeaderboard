@@ -224,17 +224,22 @@
   // Shrink any long name just enough to show it in full
   let baseFs = 26;
   function fitNames() {
-    document.querySelectorAll("#groups .name").forEach(n => {
+    // Every name in a column shares one size (the largest that fits the longest name)
+    document.querySelectorAll("#groups .rows").forEach(col => {
+      const names = col.querySelectorAll(".name");
       let size = baseFs;
-      n.style.fontSize = size + "px";
-      const fits = () => {
-        const r = document.createRange();
-        r.selectNodeContents(n);
-        return r.getBoundingClientRect().width <= n.getBoundingClientRect().width - 2;
+      for (let i = 0; i < names.length; i++) names[i].style.fontSize = size + "px";
+      const allFit = () => {
+        for (let i = 0; i < names.length; i++) {
+          const r = document.createRange();
+          r.selectNodeContents(names[i]);
+          if (r.getBoundingClientRect().width > names[i].getBoundingClientRect().width - 2) return false;
+        }
+        return true;
       };
-      while (!fits() && size > 15) {
+      while (!allFit() && size > 15) {
         size -= 1;
-        n.style.fontSize = size + "px";
+        for (let i = 0; i < names.length; i++) names[i].style.fontSize = size + "px";
       }
     });
   }
